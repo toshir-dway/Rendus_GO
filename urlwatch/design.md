@@ -14,3 +14,7 @@ Le projet suivra une architecture découpée en plusieurs packages :
 - store : persistance
 
 Ce document sera complété au fur et à mesure du développement.
+
+## Organisation
+
+Le package `domain` contient les structures métier ainsi que les interfaces principales (`Checker` et `Store`). Les autres packages dépendront uniquement de ces interfaces afin de limiter le couplage.
