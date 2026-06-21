@@ -1,24 +1,29 @@
-### DESIGN.md
-
-Juste un début.
-
-```markdown
 # DESIGN
 
-Le projet suivra une architecture découpée en plusieurs packages :
+Ce projet est organisé en packages pour séparer clairement les responsabilités et faciliter la maintenabilité.
 
-- domain : modèles métier et interfaces
-- api : handlers HTTP
-- checker : vérification des URLs
-- pool : gestion de la concurrence
-- store : persistance
+- `domain` : modèles métiers et interfaces partagées.
+- `api` : handlers HTTP et transformation JSON.
+- `checker` : implémentation de la vérification des URLs.
+- `pool` : exécution concurrente des vérifications.
+- `store` : persistance des lots.
 
-Ce document sera complété au fur et à mesure du développement.
+## Pourquoi des packages
 
-## Organisation
+Le découpage en packages aide à maintenir une architecture propre. Chaque package a une responsabilité unique, ce qui limite le couplage et rend le code plus facile à lire, tester et faire évoluer.
 
-Le package `domain` contient les structures métier ainsi que les interfaces principales (`Checker` et `Store`). Les autres packages dépendront uniquement de ces interfaces afin de limiter le couplage.
+## Pourquoi des interfaces
 
-## Stockage
+Les interfaces `domain.Checker` et `domain.Store` permettent au code métier de rester indépendant des implémentations concrètes. Cela facilite les tests et permet de remplacer facilement `MemoryStore` ou `HTTPChecker` sans modifier le handler.
 
-Pour le moment, les lots sont conservés dans une implémentation mémoire basée sur une map protégée par un `sync.RWMutex`. Cette implémentation est simple et permet de respecter l'interface `Store`. Une autre implémentation pourra être ajoutée plus tard sans modifier le reste du projet.
+## Pourquoi un worker pool
+
+Le worker pool est utilisé pour vérifier plusieurs URLs en parallèle tout en contrôlant le nombre de goroutines actives. Cela permet un traitement plus rapide et évite une concurrence non limitée qui pourrait saturer les ressources.
+
+## Pourquoi MemoryStore
+
+`MemoryStore` est une implémentation simple et adaptée pour un TP. Elle stocke les lots en mémoire avec une map protégée par un `sync.RWMutex`, ce qui permet d'illustrer la persistance sans ajouter la complexité d'une base de données.
+
+## Pourquoi context
+
+Le `context.Context` est utilisé pour propager le timeout et l'annulation jusqu'au checker HTTP. Cela permet d'arrêter proprement les requêtes en cours lorsque le délai est dépassé et d'éviter les goroutines bloquées.
